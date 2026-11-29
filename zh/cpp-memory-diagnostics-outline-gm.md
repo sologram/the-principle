@@ -4,18 +4,18 @@
 
 - 零语言侵入：不改变 C/C++ 语法、对象布局、sizeof 结果、指针宽度（保持 64-bit）及二进制接口（ABI）。
 - 双模式与双运行时：
-  -- 诊断模式（Diagnostic Mode）：启用编译器轻量插桩与诊断运行时，利用指针高位标签与紧凑对象能力表实现全生命周期监控。
-  -- 原生模式（Native Mode）：完全关闭诊断逻辑，链接标准运行时，实现零额外开销。
+  1. 诊断模式（Diagnostic Mode）：启用编译器轻量插桩与诊断运行时，利用指针高位标签与紧凑对象能力表实现全生命周期监控。
+  2. 原生模式（Native Mode）：完全关闭诊断逻辑，链接标准运行时，实现零额外开销。
 - 以数据流代替影子同步：放弃高复杂度的外置 Pointer Shadow Table，将身份标签（Tag）直接编码进原生指针高位，使元数据随指针拷贝、结构体赋值、网络/库透传自然流动。
 
 ## 2. 指针编码与硬件适配层（Pointer Encoding Layer）
 
 - 64-bit 指针位布局：
--- [63:48] 16-bit 世代标签（Generation Tag）：存储对象身份或栈帧世代编号（0x0000 保留给外部未追踪指针或内核指针，0xFFFF 保留为非法毒化标记）。
--- [47:0] 48-bit 规范虚拟地址（Canonical Address）：存储真实内存地址。
+1. [63:48] 16-bit 世代标签（Generation Tag）：存储对象身份或栈帧世代编号（0x0000 保留给外部未追踪指针或内核指针，0xFFFF 保留为非法毒化标记）。
+2. [47:0] 48-bit 规范虚拟地址（Canonical Address）：存储真实内存地址。
 - 多平台硬件/软件寻址适配：
-  -- 硬件忽略模式（首选）：启用 Intel LAM（Linear Address Masking）、AMD UAI 或 ARM64 TBI，CPU 解引用时自动忽略高 16 位，无需额外剥离指令。
-  -- 软件掩码降级模式（兼容老旧 x86_64）：编译期在内存解引用前插入单条位与指令（ptr & 0x0000FFFFFFFFFFFF）剥离标签。
+  1. 硬件忽略模式（首选）：启用 Intel LAM（Linear Address Masking）、AMD UAI 或 ARM64 TBI，CPU 解引用时自动忽略高 16 位，无需额外剥离指令。
+  1. 软件掩码降级模式（兼容老旧 x86_64）：编译期在内存解引用前插入单条位与指令（ptr & 0x0000FFFFFFFFFFFF）剥离标签。
 - 天然抗篡改特性：任何字节级部分覆盖（如 memset 踩踏局部字节）、野指针运算溢出均会破坏高 16 位 Tag 或使其与目标对象不匹配，无需昂贵的字节级写屏障。
 
 ## 3. 统一对象能力表（Object Capability Table）
@@ -38,16 +38,16 @@
 ## 4. 全存储类别生命周期管理
 
 - 堆对象（Heap）：
--- malloc / new：分配内存，在能力表中登记区间，生成新 active_tag 并打入返回指针高 16 位。
--- free / delete：校验指针高位 Tag 与 base_addr 完全匹配（防止非法释放与 Double Free）；递增 active_tag 并将状态置为 FREED。地址立即复用时因 Tag 已变，旧指针自动失效。
--- realloc：原地扩容更新 size 与 alloc_site；异地重分配则旧对象置 FREED，新对象生成新 Tag。
+1. malloc / new：分配内存，在能力表中登记区间，生成新 active_tag 并打入返回指针高 16 位。
+1. free / delete：校验指针高位 Tag 与 base_addr 完全匹配（防止非法释放与 Double Free）；递增 active_tag 并将状态置为 FREED。地址立即复用时因 Tag 已变，旧指针自动失效。
+1. realloc：原地扩容更新 size 与 alloc_site；异地重分配则旧对象置 FREED，新对象生成新 Tag。
 - 栈对象（Stack - 惰性帧着色机制）：
-  -- 函数级 Frame Tag：函数入口分配单调递增的 16-bit Frame Tag，嵌入所有局部取址指针高位；栈帧内相邻变量间插入最小对齐红区或独立子标签。
-  -- 零清理退出：函数返回（ret）、异常展开（landingpad）或 longjmp 时，仅在全局 64K 大小的 Frame Status Bitmap 中将对应 Frame Tag 置为失效，彻底消除栈帧复用清理开销与 Use-After-Return 漏报。
+  1. 函数级 Frame Tag：函数入口分配单调递增的 16-bit Frame Tag，嵌入所有局部取址指针高位；栈帧内相邻变量间插入最小对齐红区或独立子标签。
+  1. 零清理退出：函数返回（ret）、异常展开（landingpad）或 longjmp 时，仅在全局 64K 大小的 Frame Status Bitmap 中将对应 Frame Tag 置为失效，彻底消除栈帧复用清理开销与 Use-After-Return 漏报。
 - 全局与静态对象（Global / Static）：
-  -- 模块加载（.init_array）时统一注册固定 active_tag 与边界；模块卸载时批量失效。
+  1. 模块加载（.init_array）时统一注册固定 active_tag 与边界；模块卸载时批量失效。
 - C++ 复杂语义支持：
-  - 针对 placement new 和显式析构函数调用插入轻量级插桩，在不重新分配堆内存的情况下刷新 active_tag，捕获对象复用违规。
+  1. 针对 placement new 和显式析构函数调用插入轻量级插桩，在不重新分配堆内存的情况下刷新 active_tag，捕获对象复用违规。
 
 ## 5. 内存访问与指针操作插桩规则
 
@@ -64,9 +64,9 @@
 ## 6. 诊断报告与可观测性输出
 
 - 精准错误归因：当检查失败时，触发诊断运行时报告，一次性输出：
--- 错误类型：Use-After-Free、Heap/Stack/Global Buffer Overflow、Invalid/Double Free、Use-After-Return 或 Tag Mismatch (Corrupted Pointer)。
--- 三点定位堆栈：Access Site（当前访问堆栈）、Alloc Site（对象创建堆栈）、Free Site（若已释放，对象销毁堆栈）。
--- 偏差详情：期望 Tag vs 实际指针 Tag、访问地址与合法区间 [base, base + size) 的字节偏移差。
+1. 错误类型：Use-After-Free、Heap/Stack/Global Buffer Overflow、Invalid/Double Free、Use-After-Return 或 Tag Mismatch (Corrupted Pointer)。
+1. 三点定位堆栈：Access Site（当前访问堆栈）、Alloc Site（对象创建堆栈）、Free Site（若已释放，对象销毁堆栈）。
+1. 偏差详情：期望 Tag vs 实际指针 Tag、访问地址与合法区间 [base, base + size) 的字节偏移差。
 
 ## 7. 演进路线（MVP 到完整体）
 
