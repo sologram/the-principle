@@ -482,3 +482,180 @@ User U2 (class=Account)
 
 在 API 契约确定后，再展开内核、存储、缓存、同步和分布式实现设计。
 
+---
+
+# Neora OS 架构补丁：Class、Action 与登录模型
+
+**状态：设计讨论稿**  
+**日期：2026-11-30**
+
+## 1. 设计目标
+
+明确 Existence 的行为定义机制，并进一步明确 Account、User、Station、Environment 和 Site 之间的关系。
+
+核心原则：
+
+- Existence 的操作由其 Class 确定。
+- Class 通过 `Actions` Tag 声明支持的 Action。
+- Action 是独立的 Existence。
+
+## 2. Class 与 Action
+
+### 2.1 Class 的 Actions Tag
+
+Class 通过 `Actions` Tag 声明可用 Action。
+
+`Actions` Tag 保存全局 Existence ID，每个 ID 指向一个独立的 Action Existence。
+
+示意：
+
+```yaml
+Class: Account
+
+Tags:
+  Actions:
+    - action_id_1
+    - action_id_2
+```
+
+### 2.2 Action
+
+Action 是独立的 Existence，表示一种可执行行为。
+
+Action 的定义与其引用关系分离：
+
+- Class 声明支持哪些 Action。
+- Actions Tag 保存 Action ID。
+- Action Existence 保存自身定义。
+
+同一个 Action ID 可以被多个 Class 引用。
+
+Action 的具体定义结构，包括参数、返回值、约束和实现形式，仍待设计。
+
+## 3. 基础 Class
+
+基础模型目前包含：
+
+| Class | 职责 |
+|---|---|
+| Account | 账户 |
+| Action | 可执行行为 |
+| Class | Existence 的语义类别及可用 Action |
+| Existence | 统一存在实体 |
+| Site | 运行环境 |
+| Tag | Existence 的属性与关系 |
+
+其他基础 Class 是否需要扩充，继续根据具体系统需求研究。
+
+## 4. Account
+
+Account 表示账户实体，负责账户身份及账户管理。
+
+候选 Actions：
+
+- Create
+- ChangeCredential
+- Recover
+- UpdateProfile
+- Enable
+- Disable
+- Delete
+
+这些 Action 的最终集合及具体定义仍待确认。
+
+Authenticate 不必预设为独立 Action，可以作为 Station.SignIn 的内部认证步骤。
+
+**User 是没有 `owner` Tag 的 Account。**
+
+## 5. Station
+
+Station 表示设备或计算节点，是用户登录的目标。
+
+SignIn 和 SignOut 均属于 Station 的 Action。
+
+候选接口：
+
+```text
+Station.SignIn(Account, Credential)
+Station.SignOut(Site)
+```
+
+### 5.1 SignIn
+
+SignIn 的基本语义：
+
+1. 接收 Account 和认证凭证。
+2. 验证 Account 身份及账户状态。
+3. 获取 User 的 Environment。
+4. 在 Station 上建立 Site。
+5. 将 Environment 加载到 Site。
+6. 返回 Site ID。
+
+Authenticate 是 SignIn 过程中的认证行为，不预设为必须独立暴露的 Action。
+
+### 5.2 SignOut
+
+SignOut 的基本语义：
+
+1. 接收目标 Site。
+2. 确认其与当前登录关系相符。
+3. 保存 Environment 状态。
+4. 结束 Site 运行实例。
+5. 释放相应运行资源。
+
+SignOut 不等同于删除 Account 或 Environment。
+
+## 6. Site
+
+**Site 是一个运行环境的一次运行实例。**
+
+基本关系：
+
+```text
+User
+  │
+  └── Environment
+          │
+          ├── Site A
+          │     └── Station A
+          │
+          └── Site B
+                └── Station B
+```
+
+Site 的候选生命周期行为：
+
+- Start
+- Terminate
+- Suspend
+- Resume
+
+这些 Action 的归属及完整生命周期语义仍待确认。
+
+SignOut 结束对应 Site 的运行实例，但不删除 User 的 Environment。
+
+## 7. 当前设计结论
+
+本次补丁确定：
+
+1. Class 通过 `Actions` Tag 声明可用 Action。
+2. Actions Tag 只保存 Action ID。
+3. Action 是独立 Existence。
+4. 同一 Action 可以被多个 Class 引用。
+5. SignIn 和 SignOut 属于 Station。
+6. User 是没有 `owner` Tag 的 Account。
+7. Environment 是持久化运行环境。
+8. Site 是 Environment 在 Station 上的一次运行实例。
+9. SignOut 结束 Site，但保留 Environment。
+10. 当前阶段不引入 Action Request、Execution、Handler 和 Runtime。
+
+## 8. 后续待研究
+
+- Action 的完整定义结构。
+- Action 参数与返回值的表达方式。
+- Action 的实现形式。
+- Account 的最终 Actions 集合。
+- Environment 的内部结构及 Class 归属。
+- 多 Station、多 Site 情况下的 Environment 同步。
+- Site 的完整生命周期。
+- 基础 Class 体系的进一步扩充。
