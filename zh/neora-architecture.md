@@ -226,6 +226,152 @@ Socket 在 Neora 内部不需要特殊的对象地位。
 
 ---
 
+# Neora Existence Model
+
+## 1. Existence
+
+Neora 中的一切都是 Existence。
+
+Existence 是系统描述和处理事物的统一基本单位。系统中的对象、属性、属性值以及运行实例，均以 Existence 表示。
+
+因此，Account、Station、Site、Tag 和 Text 都是 Existence。
+
+每个 Existence 都具有一组 Tag。Tag 用于描述 Existence 的身份、类型、归属及其他属性。
+
+## 2. Tag
+
+### 2.1 基本定义
+
+Tag 本身也是 Existence，Tag 的值也都是 Existence。
+
+Tag 用于描述 Existence 的属性。一个 Existence 可以具有多个 Tag，每个 Tag 表达一种属性或关系。
+
+Tag 的集合由 `tags` 表示。
+
+### 2.2 通用 Tag
+
+所有 Existence 共享以下通用 Tag：
+
+| Tag | 必需性 | 说明 |
+|---|---|---|
+| `id` | 必需 | 唯一标识，不可变。 |
+| `tags` | 可选 | 表示该 Existence 的 Tag 集合。 |
+| `type` | 可选 | 表示 Existence 的类型，有系统默认值。 |
+| `owner` | 可选 | 表示归属关系；缺省表示系统所有。 |
+| `class` | 可选 | 标识 Existence 所属的 class。 |
+| `name` | 可选 | 名称。 |
+
+Tag 缺失表示该属性未被声明，不自动表示不适用。
+
+### 2.3 Tag 集合
+
+`tags` 本身也是一个 Tag，其值表示该 Existence 的 Tag 集合。
+
+Tag 集合可以包含 `id`、`tags` 等 Tag，也可以包含 `tags` 自身。
+
+### 2.4 Type
+
+`type` 由两个独立维度组合而成：
+
+- **Mutability**
+  - Mutable
+  - Immutable
+- **Structure**
+  - Block
+  - Stream
+
+`type` 可以缺省，缺省时采用系统默认值。
+
+`type` 一旦存在，其值不可变。
+
+## 3. Text
+
+`Text` 是一个 class，用于表示文本。
+
+例如，`name` Tag 的值可以指向一个 Text Existence：
+
+`name → Text("Alice")`
+
+Text 的具体内部结构尚未定义。
+
+## 4. Account
+
+`Account` 是账户 class。
+
+### 4.1 User
+
+`User` 不是独立 class，而是 `Account` 的一种用法别名。
+
+没有 `owner` Tag 的 Account 是 User。
+
+User 的 `owner` 缺省表示系统所有。User 不需要自我引用，也不需要额外的 owner 指向关系。
+
+### 4.2 组织 Account
+
+普通组织 Account 必须具有 `owner` Tag，指向另一个 Account。
+
+所有 Account 构成以 User 为根的归属树。
+
+### 4.3 Accounts
+
+User 的 `Accounts` 缺省时，等效于：
+
+`Accounts: [User.id]`
+
+User 自身可以直接作为 Account 使用，不需要创建独立的默认 Account。
+
+## 5. Station
+
+`Station` 是设备或计算节点。
+
+典型实例包括：
+
+- 手机
+- 工作站
+- 服务器
+
+一个 Station 可以承载多个 Site。
+
+## 6. Site
+
+`Site` 是 User 登录到 Station 后建立的运行实例。
+
+### 6.1 关联关系
+
+一个 Site 对应：
+
+- 一个 User；
+- 一个 Station。
+
+关系具有以下特征：
+
+- 一个 User 可以有多个 Site。
+- 一个 Station 可以承载多个 Site。
+- User 具有 `Sites`，关联其 Site 集合。
+
+### 6.2 生命周期
+
+- User 登录到 Station 时，建立 Site。
+- User 退出时，Site 结束。
+
+Site 是运行实例，不是持久环境，也不是登录状态记录。
+
+### 6.3 状态归属
+
+User 的持久环境状态保存在 User，不保存在 Site。
+
+Site 的结束不意味着 User 的持久环境状态随之消失。
+
+## 7. 关系示例
+
+```text
+User U1 (class=Account)
+├── Site S1 ── Station T1
+└── Site S2 ── Station T2
+
+User U2 (class=Account)
+└── Site S3 ── Station T1
+
 **下一阶段建议：**
 
 优先完整定义 Block API 和 Stream API，包括创建、读写、锁定、删除，以及各自的可变与不可变行为。在此基础上再展开内核和分布式实现设计。
