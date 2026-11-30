@@ -659,3 +659,215 @@ SignOut 结束对应 Site 的运行实例，但不删除 User 的 Environment。
 - 多 Station、多 Site 情况下的 Environment 同步。
 - Site 的完整生命周期。
 - 基础 Class 体系的进一步扩充。
+
+---
+
+## Login, Recall, Read and Signout
+
+### 1. Overview
+
+Neora 的一次典型用户会话由以下阶段组成：
+
+1. Signin：Station 发起认证并创建 Site。
+2. Recall：召回 Station，获得资源访问权限。
+3. Read：通过当前运行上下文访问 Existence。
+4. Signout：保存会话历史并删除 Site。
+
+基本关系：
+
+- Account 承载持久身份、持久环境状态和历史日志。
+- Station 决定登录认证，并负责创建 Site。
+- Site 表示当前运行实例。
+- Recall 负责资源召回及访问权限的获得。
+- 被访问的 Existence 保持独立存在，不因访问而复制到 Site。
+
+### 2. Signin
+
+用户通过 Station 发起登录。
+
+    T1.signin(Account U1)
+
+Signin 由 Station 提供并决定认证过程。
+
+认证成功后，由 `T1.signin` 创建 Site。
+
+新建的 Site：
+
+    Site S1
+      class = Site
+      id = S1
+      user = U1
+      station = T1
+
+同时更新 User 的 Site 关联集合：
+
+    U1
+      Sites = [S1]
+
+设计约束：
+
+- Account 不负责定义统一认证机制。
+- 认证由 Station 的 `signin` 决定。
+- Site 由 `signin` 创建。
+- 一个 Site 对应一个 User 和一个 Station。
+- 一个 User 可以有多个 Site。
+- 一个 Station 可以承载多个 Site。
+
+### 3. Recall
+
+登录成功后，执行 Station 召回：
+
+    Recall(T1)
+
+召回 T1 时获得 Text 的访问权限。
+
+设计约束：
+
+- Site 创建时不预先授予 Text 访问权限。
+- 访问权限在 Recall(T1) 时获得。
+- Site 是运行实例，不是权限集合本身。
+- Recall 的具体实现和权限表示方式尚未定义。
+
+### 4. Read
+
+用户通过当前运行上下文访问 Text Existence。
+
+例如：
+
+    Text X1
+      class = Text
+      id = X1
+      content = "Hello, Neora!"
+
+读取操作：
+
+    Read(X1)
+
+读取结果：
+
+    Hello, Neora!
+
+设计约束：
+
+- Text 是独立的 Existence。
+- Read 不意味着将 Text 复制到 Site。
+- 被读取的 Existence 不因访问而改变其持久身份。
+- 访问必须满足 Recall 所获得的权限条件。
+
+### 5. Signout
+
+用户退出时执行 Signout：
+
+    Signout(S1)
+
+Signout 包含两个结果：
+
+1. 将本次 Site 会话的历史记录保存到对应 Account 的日志。
+2. 删除 Site Existence。
+
+    Signout(S1)
+        |
+        +-- Save session history to Account U1
+        |
+        +-- Delete(S1)
+
+设计约束：
+
+- Site 结束采用删除 Existence 的方式。
+- 不通过修改 Site 的生命周期状态表示结束。
+- 删除 Site 后，历史记录由 Account 日志保存。
+- User 的持久环境状态不随 Site 删除。
+- Station 和被访问的 Text 不受影响。
+
+删除 Site 后，User 的 Site 集合移除对应关联：
+
+    U1
+      Sites = []
+
+### 6. Complete Example
+
+初始 Existence：
+
+    Account U1
+      class = Account
+      id = U1
+
+    Station T1
+      class = Station
+      id = T1
+
+    Text X1
+      class = Text
+      id = X1
+      content = "Hello, Neora!"
+
+执行流程：
+
+    T1.signin(U1)
+        |
+        +-- Authenticate U1
+        |
+        +-- Create Site S1
+              |
+              +-- user = U1
+              +-- station = T1
+              |
+              +-- U1.Sites = [S1]
+                        |
+                        v
+                   Recall(T1)
+                        |
+                        +-- Obtain Text access
+                        |
+                        v
+                     Read(X1)
+                        |
+                        v
+                  "Hello, Neora!"
+                        |
+                        v
+                    Signout(S1)
+                        |
+                        +-- Save session history to U1
+                        |
+                        +-- Delete(S1)
+                        |
+                        +-- U1.Sites = []
+
+最终状态：
+
+| Existence | 最终状态 |
+|---|---|
+| Account U1 | 持续存在 |
+| Station T1 | 持续存在 |
+| Text X1 | 持续存在 |
+| Site S1 | 已删除 |
+| Account U1 的日志 | 保存本次会话历史 |
+| Account U1 的持久环境 | 保留 |
+
+### 7. Lifecycle and Responsibility
+
+| 操作 | 负责实体或机制 | 结果 |
+|---|---|---|
+| Signin | Station | 发起认证 |
+| Authenticate | Station.signin | 确定登录 Account |
+| Create Site | Station.signin | 创建运行实例 |
+| Recall | Recall(Station) | 获得资源访问权限 |
+| Read | Read(Existence) | 读取 Existence |
+| Signout | Signout | 结束当前会话 |
+| Save History | Account | 保存会话历史 |
+| Delete Site | Delete | 删除运行实例 |
+
+### 8. Pending Design
+
+以下实现细节尚未定义：
+
+- Station 的认证机制和认证数据结构。
+- Signin、Signout 的完整接口。
+- Recall 的召回范围、执行机制和权限表示。
+- Read 的具体访问协议。
+- Account 日志的结构、粒度及保存策略。
+- Site 与 User、Station 之间关联关系的具体 Tag 表示。
+- `Sites` 集合的具体表示方式。
+
+以上事项不影响当前已经确定的生命周期与职责划分。
