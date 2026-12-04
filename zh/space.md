@@ -20,7 +20,8 @@ Gemini
 - [希尔伯特纪念纲领](expel-godel-ds.md)：提出从“存在即差异”出发寻找正交数学元语，通过“哥德尔世界极小化”绕过形式系统不完备性，重建数学基础。
 - [元空间数据集的构建](space-dataset.md)
 - [从原理剪枝到数据集生长](principle-driven-dataset-growth.md)
-- [数学证明与证明数学](https://github.com/sologram/the-principle/blob/master/zh/proving-mathematics-and-proving-math.md)
+- [数学证明与证明数学](proving-mathematics-and-proving-math.md)
+- [随机游走于元空间](rsi-random-walks-in-sologram-space.md)
 
 
 ## 实验记录与观测数据
