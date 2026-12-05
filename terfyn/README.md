@@ -670,7 +670,7 @@ lake build
 
 近期只开展以下工作：
 
-1. 建立独立仓库 `sologram/terfyn`。
+1. 在 `sologram/the-principle` 仓库内建立 `terfyn/` 目录（不另立独立仓库）。
 2. 配置 Lean 4、Mathlib、Lake 和 CI。
 3. 建立 Foundation。
 4. 明确表达、边界、边界关系、边界作用和边界判断的定义。

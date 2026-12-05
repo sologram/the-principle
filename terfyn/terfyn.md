@@ -148,20 +148,25 @@ Lean 架构本身是"哥德尔世界极小化"（G/H → 0）的实例：内核�
 
 ### 5.1 仓库
 
+挂在 `sologram/the-principle` 仓库的 `terfyn/` 目录下（不另立独立仓库）——
+教义权威（`zh/outline.md`）与工程实现在同一仓库、不同目录，语义以
+outline.md 为准，工程目录自带 `lakefile.toml`/`lean-toolchain`。
+
 ```
-sologram/terfyn
-├── lakefile.toml
-├── terfyn.md                -- 本文档
-├── Terfyn/
-│   ├── Boundary.lean        -- M1
-│   ├── Level.lean           -- M2
-│   ├── Collapse.lean        -- M3
-│   ├── SelfRef.lean         -- M4
-│   └── Mapping.lean         -- M5（体二的词汇种子）
-├── docs/
-│   ├── zh/
-│   └── sys/                 -- 预留：B0 起的内核建模
-└── README.md
+the-principle/
+└── terfyn/
+    ├── lakefile.toml
+    ├── terfyn.md                -- 本文档
+    ├── Terfyn/
+    │   ├── Boundary.lean        -- M1
+    │   ├── Level.lean           -- M2
+    │   ├── Collapse.lean        -- M3
+    │   ├── SelfRef.lean         -- M4
+    │   └── Mapping.lean         -- M5（体二的词汇种子）
+    ├── docs/
+    │   ├── zh/
+    │   └── sys/                 -- 预留：B0 起的内核建模
+    └── README.md
 ```
 
 ### 5.2 平台与继承
