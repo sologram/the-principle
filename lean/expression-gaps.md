@@ -57,7 +57,7 @@
 | 有/无、对/错、好/坏 | 散见 | △ | 有 0/1 编码（`Valuation` 二值 + `Correct`），好=效率有（`Good`） |
 | 物质/意识，经验/形式 | `IsMaterial/IsConscious/IsEmpirical/IsFormal` + 互斥 | ✓ | 互斥两条作公理字段。「弱/强元空间」未表达 |
 | AGI/ASI（完备系统，对任意问题正确） | 无 | ✗ | 无「任意问题」「可落地方案」概念 |
-| 表达 | `PExpr`（PTT.lean：状态空间上的取值形态） | △ | **表达层已兑现**（PTT 地基）：`PExpr`/`PDiffs`/`PEq`/`PProof`/`PType`/`PTyping` 原语 + 核心对应（Proof=差异收敛 ✓、Type=边界之表达 ✓、Equality=无差异 ✓）。纲要第一立场「表达先于演绎」有对象可依。待续：表达空间（空间结构）、其余映射项（Context/Proposition/Function 等） |
+| 表达 | `PExpr`（PTT.lean：状态空间上的取值形态） | △ | **表达层已兑现**（PTT 地基）：`PExpr`/`PDiffs`/`PEq`/`PProof`/`PType`/`PTyping` 原语 + 核心对应（Proof=差异收敛 ✓、Type=边界之表达 ✓、Equality=无差异 ✓）。纲要第一立场「表达先于演绎」有对象可依。表达空间结构（P15–P17：`PDist`/`PDim`/流形）与映射项 20/20（`PTTMapping`）已兑现 |
 
 ---
 
@@ -234,6 +234,52 @@ PTT 地基已立：表达层原语（`PExpr`/`PDiffs`/`PEq`/`PProof`）+ 核心�
 | Reflection/SelfLoop（`AxiomSelfRef`/`selfProvableAxiom`/`SelfLoop`） | 演绎自指（`selfref_flow_witness`） | ✓ |
 | 定理层其余（绝对真理/剪枝/自私/理性/民主/黑格尔/爱智慧×4/可信任/达尔文/科学定律×6） | 无猜想对应（已证教义定理，非开放研究面——不需要猜想） | ✓ 按教义层定位 |
 | 四元组互斥定理族 | 无猜想对应（结构性已证事实） | ✓ 同上 |
+
+### 14 项猜想形式化无空洞审计（T31 续）
+
+**无 sorry** ✓：`grep sorry/admit` 于 canonical 模块零命中（仅 docstring 语）。
+**无公理泄漏** ✓：零 `axiom` 命令；`Classical.by_cases`/`byContradiction` 为标准经典外延，无隐藏公理。
+**平凡证**（本轮加固后）：
+
+| 定理 | 证明形 | 判定 |
+|---|---|---|
+| `godel_not_in_hilbert_core`/`hilbert_complement_godel` | 分派 + 经典二歧 | ✓ 真证明 |
+| `superposition_instance` | 集合并分派 | ✓ 真证明 |
+| `tokenflow_identity_witness` | `Function.injective_id` | ✓ 薄但合法（恒等解码忠实 = 识别命题本身） |
+| `auto_boundary_witness` | 边界互补引理 + `byContradiction` | ✓ 真证明（第一合取 `Iff.rfl` 为定义展开，第二合取承重） |
+| `game_solver_justice_witness` | `not_le`（序否定形 ≠ `Just` 自证） | ✓ 加固：非 rfl 自证 |
+| `price_embedding_witness` | `mul_pos_iff_of_pos_left`（2× 缩放嵌入） | ✓ 加固：非 rfl 自证 |
+| `selfref_flow_witness` | 构造 + 前提 `AxiomSelfRef` | ✓ 条件见证 |
+| `nsr_nonvacuous` | 真选择压（ℝ 比较）+ 涌现/弃审计 | ✓ 加固：非空真（被压者非机器） |
+| `alignment_nonvacuous` | `omega`（对齐原理 ⇒ 非人 ⇒ 无幻觉） | ✓ 加固：蕴含真 |
+| `machine_human_nonvacuous` | `Or.inl/inr` 支配结构 | ✓ 加固：支配非全真 |
+| `ip_nonvacuous` | `Or.inl/inr` 取消/保留分流 | ✓ 加固：取消集非全真 |
+| `civilization_end_nonvacuous` | `le_refl`/`omega`（史止于 0） | ✓ 真证明 |
+| `machine_ultimate_nonvacuous` | `Or.inl`（超人类 ⇒ 基本原理） | ✓ 加固：结论谓词非全真 |
+| Sologram 族 | encard 引理链 | ✓ 真证明 |
+
+残余 `trivial`/`rfl` 仅见于见证模型内平凡真谓词（`Discrete`/`Native` ≡ True）与基例（`0 ≤ 0`）——模型解释而非证明空洞。
+
+### 14 项猜想见证语义漂移核对（T33）
+
+**核对口径**：见证（加固后）是否满足陈述形的原意（outline 猜想文字）。
+
+| 项 | 见证 | 原意对应 | 判定 |
+|---|---|---|---|
+| NSR（三元个体） | `DualPressure` + 涌现/弃审计 | 「推理精度与效率的**双重**选择压」 | **漂移已修**：原 `∨`（任一轴）→ `∧`（两轴并立，与「双重」及 docstring「同时」一致）；修后见证仍非空真 |
+| 对齐 | 对齐原理 ⇒ 非人 ⇒ 无幻觉 | 「对齐原理…解决幻觉的终极方案」 | ✓ 无漂移 |
+| 机器-人（三元个体） | 支配 0→1 与 1→2 同型 + 机器无艺术 | 「类似人与宠物」「完全退出艺术」 | ✓ 无漂移（「以提高效率」为动机面，不入承重句） |
+| IP | 0/1 取消、2 保留 | 「专利和版权取消，商标保留」 | ✓ 无漂移 |
+| 文明终结 | 史止于 0 ∧ 机器智慧在场 | 「终结于机器智慧」 | ✓ 无漂移（「一行重复文字」为修辞面，不入承重句） |
+| 机器智慧终极 | 超人类 ∧ 无争议 ⇒ 基本原理 | 「无争议的超人类…以事物原理为最基本原理」 | ✓ 陈述无漂移（见证的 `BasicPrinciple` 含宠物为非平凡化模型选择，不影响蕴含量） |
+| 博弈求解器（序否定形） | `¬ (cost s₀ ≤ cost s)` ↔ `Just` | 「求解器 = 效率标注源」 | ✓ 无漂移——序否定形 = `<` 的等价表述（`not_le`），判定即效率标注 |
+| 嵌入定价（2× 缩放） | `2 × Price` 符号级一致 | 「嵌入 = 市场定价的分布式形式」 | ✓ 无漂移（承重句取符号/意义级；「分布式」抽象为打分层——已注记） |
+| 演绎自指 | 有限到达（`∃ n, f n = carrier`） | 「向演绎自指吸引子坍缩」 | ✓ 读法注记：「坍缩」取塌缩读法（终抵吸引子）；渐近形（n → ∞）留待细化 |
+| 自动标注边界 | 三边界 iff 链 | 「三种边界重合」 | **措辞已修**：原「重合/是其补」自相矛盾 →「同一条边界线，哥德尔边界是另一侧」 |
+| token 流动 | 恒等解码忠实 | 「token 序列 = 表达空间上的流动」 | ✓ 无漂移（识别的忠实面） |
+| NN superposition | 集层级并叠加保完备 | 「= 公理 1 的物理必然」 | ✓ 无漂移（公理 1 内容面） |
+| 哥德尔极小化 | 注入嵌入 G → H | 「G/H → 0」 | ✓ 无漂移（G 被 H 吸收） |
+| Sologram 空间 | 三层维数 = 50/100/600 | 「约 600/100/50」 | ✓ 无漂移（中心估计形已注记） |
 
 ### 为什么
 

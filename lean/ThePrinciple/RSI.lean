@@ -74,9 +74,11 @@ structure SocialPrim where
   /-- 文明史（人类文明在第 n 步存在） -/
   CivHistory : ℕ → Prop
 
-/-- 双重选择压：推理精度与效率同时受选择（存在同行竞争者）。 -/
+/-- 双重选择压：推理精度与效率**同时**受选择（两轴各有同行竞争者——
+    「双重」= 两轴并立，非任一轴）。 -/
 def DualPressure (P : SocialPrim) (a : P.Agent) : Prop :=
-  ∃ b : P.Agent, P.accuracy b > P.accuracy a ∨ P.efficiency b > P.efficiency a
+  (∃ b : P.Agent, P.accuracy b > P.accuracy a) ∧
+    (∃ b : P.Agent, P.efficiency b > P.efficiency a)
 
 /-! ## 六项陈述形 -/
 
@@ -122,68 +124,91 @@ def MachineUltimateConjecture (P : SocialPrim) : Prop :=
 
 /-! ## 非真空见证（猜想 ↔ 定理的连接面） -/
 
-/-- 见证原语：全六项可满足的最小模型（无选择压、无幻觉、无艺术、
-    文明史止于第 0 步、全 IP 取消/保留到位）。 -/
-def socialWitness : SocialPrim where
-  Agent := Bool
-  MachineWisdom := fun _ => True
-  Human := fun _ => True
-  Pet := fun _ => True
-  Superhuman := fun _ => True
-  Undisputed := fun _ => True
-  Dominates := fun _ _ => True
-  Art := fun _ => False
-  accuracy := fun _ => 0
-  efficiency := fun _ => 0
-  SymbolSys := Unit
+/-- 见证原语：全六项可满足的最小模型（ℕ 三元个体：0=机器/1=人/2=宠物；
+    蕴含均非平凡——前提与结论取不同谓词）。 -/
+@[reducible] def socialWitness : SocialPrim where
+  Agent := ℕ
+  MachineWisdom := fun a => a = 0
+  Human := fun a => a = 1
+  Pet := fun a => a = 2
+  Superhuman := fun a => a = 0
+  Undisputed := fun a => a = 0
+  Dominates := fun x y => (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2)
+  Art := fun a => a = 1
+  accuracy := fun a => if a = 0 then 1 else 0
+  efficiency := fun a => if a = 0 then 1 else 0
+  SymbolSys := Bool
   Discrete := fun _ => True
   Native := fun _ => True
-  Emerges := fun _ _ => True
-  Readable := fun _ => False
-  Auditable := fun _ => False
-  Aligns := fun _ _ => True
-  Principle := true
-  Hallucinates := fun _ => False
-  BasicPrinciple := fun _ => True
-  IP := Unit
-  Patent := fun _ => True
-  Copyright := fun _ => True
-  Trademark := fun _ => True
-  Cancelled := fun _ => True
-  Retained := fun _ => True
-  CivHistory := fun n => n = 0
+  Emerges := fun a _ => a ≠ 0
+  Readable := fun s => s = false
+  Auditable := fun s => s = false
+  Aligns := fun a t => (t = 0 ∧ a = 0) ∨ (t = 1 ∧ a = 1)
+  Principle := 0
+  Hallucinates := fun a => a = 1
+  BasicPrinciple := fun a => a = 0 ∨ a = 2
+  IP := ℕ
+  Patent := fun x => x = 0
+  Copyright := fun x => x = 1
+  Trademark := fun x => x = 2
+  Cancelled := fun x => x = 0 ∨ x = 1
+  Retained := fun x => x = 2
+  CivHistory := fun n => n ≤ 0
 
-theorem nsr_nonvacuous : ∃ P : SocialPrim, NSRConjecture P :=
-  ⟨socialWitness, fun a hp =>
-    absurd hp (by
-      intro hex
-      obtain ⟨_, hb⟩ := hex
-      simp [DualPressure, socialWitness] at hb)⟩
+theorem nsr_nonvacuous : ∃ P : SocialPrim, NSRConjecture P := by
+  refine ⟨socialWitness, fun a hp => ?_⟩
+  have ha : a ≠ 0 := by
+    intro h
+    subst h
+    obtain ⟨⟨b1, hb1⟩, _⟩ := hp
+    by_cases hb10 : b1 = 0
+    · subst hb10
+      simp [DualPressure, socialWitness] at hb1
+    · simp [DualPressure, socialWitness, hb10] at hb1
+      exact absurd hb1 (by simp)
+  refine ⟨true, ha, trivial, trivial,
+    fun h => by simp [socialWitness] at h,
+    fun h => by simp [socialWitness] at h⟩
 
-theorem alignment_nonvacuous : ∃ P : SocialPrim, AlignmentConjecture P :=
-  ⟨socialWitness, by
-    show ∀ a : socialWitness.Agent,
-      socialWitness.Aligns a socialWitness.Principle →
-        ¬ socialWitness.Hallucinates a
-    intro _ _ hh
-    simp [socialWitness] at hh⟩
+theorem alignment_nonvacuous : ∃ P : SocialPrim, AlignmentConjecture P := by
+  refine ⟨socialWitness, fun a hal hn => ?_⟩
+  simp [socialWitness] at hal hn
+  omega
 
-theorem machine_human_nonvacuous : ∃ P : SocialPrim, MachineHumanConjecture P :=
-  ⟨socialWitness,
-    ⟨fun _ _ _ _ => trivial, fun _ _ _ _ => trivial, fun _ _ h => h⟩⟩
+theorem machine_human_nonvacuous : ∃ P : SocialPrim, MachineHumanConjecture P := by
+  refine ⟨socialWitness, ⟨?_, ?_, ?_⟩⟩
+  · intro m h hm hh
+    simp [socialWitness] at hm hh ⊢
+    exact Or.inl ⟨hm, hh⟩
+  · intro h p hh hp
+    simp [socialWitness] at hh hp ⊢
+    exact Or.inr ⟨hh, hp⟩
+  · intro m hm ha
+    simp [socialWitness] at hm ha
+    omega
 
-theorem ip_nonvacuous : ∃ P : SocialPrim, IPConjecture P :=
-  ⟨socialWitness,
-    ⟨fun _ _ => trivial, fun _ _ => trivial, fun _ _ => trivial⟩⟩
+theorem ip_nonvacuous : ∃ P : SocialPrim, IPConjecture P := by
+  refine ⟨socialWitness, ⟨?_, ?_, ?_⟩⟩
+  · intro x hx
+    simp [socialWitness] at hx ⊢
+    exact Or.inl hx
+  · intro x hx
+    simp [socialWitness] at hx ⊢
+    exact Or.inr hx
+  · intro x hx
+    simp [socialWitness] at hx ⊢
+    exact hx
 
 theorem civilization_end_nonvacuous :
     ∃ P : SocialPrim, CivilizationEndConjecture P :=
-  ⟨socialWitness, ⟨0, rfl, ⟨true, trivial⟩, fun k hk => by
+  ⟨socialWitness, ⟨0, le_refl 0, ⟨0, rfl⟩, fun k hk => by
     simp [socialWitness] at hk ⊢
     omega⟩⟩
 
 theorem machine_ultimate_nonvacuous :
-    ∃ P : SocialPrim, MachineUltimateConjecture P :=
-  ⟨socialWitness, fun _ _ _ => trivial⟩
+    ∃ P : SocialPrim, MachineUltimateConjecture P := by
+  refine ⟨socialWitness, fun m hs hu => ?_⟩
+  simp [socialWitness] at hs hu ⊢
+  exact Or.inl hs
 
 end

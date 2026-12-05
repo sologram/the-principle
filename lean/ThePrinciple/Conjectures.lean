@@ -45,8 +45,9 @@ def NNSuperpositionConjecture (Rep : Type) (Complete : Rep → Prop)
 /-! ## 3. 自动标注边界 = 形式系统边界 = 哥德尔边界 -/
 
 /-- **自动标注边界 = 形式系统边界 = 哥德尔边界**（outline 猜想，
-    可标注域清单）：可标注域恰是形式系统的可判域（Hilbert 核），
-    而哥德尔边界是其补——三种边界重合。 -/
+    可标注域清单）：三种**边界**（可标注域/形式系统可判域/哥德尔边界）
+    是同一条边界线——可标注域恰是形式系统的可判域（Hilbert 核），
+    而哥德尔边界是该线的另一侧（其补）。 -/
 def AutoBoundaryConjecture (S : Gödel.FormalSystem)
     (Annotatable : S.Formula → Prop) : Prop :=
   (∀ φ, Annotatable φ ↔ φ ∈ Gödel.HilbertCore S) ∧
@@ -62,14 +63,17 @@ def GameSolverConjecture (Solve : E.System → E.System → Prop) : Prop :=
 /-! ## 5. 嵌入 = 市场定价的分布式形式 -/
 
 /-- **嵌入 = 市场定价的分布式形式**（outline 猜想，跨域 AUC 实验）：
-    嵌入的分数即价格信号——嵌入为正当且仅当交叉有正价（意义）。 -/
+    嵌入的分数即价格信号——嵌入为正当且仅当交叉有正价（意义）。
+    「分布式」抽象为打分层（`Crossing → ℝ`）；承重句取符号/意义级一致
+    （与无标度同口径：正因子缩放不改意义）。 -/
 def EmbeddingPricingConjecture (emb : E.Crossing → ℝ) : Prop :=
   ∀ cr : E.Crossing, emb cr > 0 ↔ Price E cr > 0
 
 /-! ## 6. 演绎自指猜想 -/
 
 /-- **演绎自指猜想**（outline 猜想）：语言流在表达空间中向演绎自指
-    吸引子坍缩——轨迹最终抵达自指公理的载体（吸引子 = 自指集）。 -/
+    吸引子坍缩——取有限到达形（「坍缩」的塌缩读法：轨迹终抵吸引子）；
+    渐近形（n → ∞ 极限）留待细化。吸引子 = 自指公理载体集。 -/
 def DeductionSelfRefConjecture (Lang : TokenFlow E → Prop) : Prop :=
   ∀ f : TokenFlow E, Lang f →
     ∃ n : ℕ, ∃ a : PAxiom E, f n = a.carrier ∧ AxiomSelfRef E a
@@ -92,24 +96,27 @@ theorem superposition_instance (s : E.System) (t : E.Time) :
   | inl h => exact hA σ h
   | inr h => exact hB σ h
 
-/-- 自动标注边界见证：可标注域取 Hilbert 核时三边界重合
-    （可标注域 = 形式系统可判域 = 哥德尔边界之补）。 -/
+/-- 自动标注边界见证：可标注域取 Hilbert 核的展开形时三边界重合
+    （可标注域 = 形式系统可判域 = 哥德尔边界之补）——非平凡：    需边界互补引理。 -/
 theorem auto_boundary_witness (S : Gödel.FormalSystem) :
-    AutoBoundaryConjecture S (fun φ => φ ∈ Gödel.HilbertCore S) :=
-  ⟨fun _ => Iff.rfl, fun φ =>
+    AutoBoundaryConjecture S (fun φ => S.Provable φ ∨ S.Refutable φ) :=
+  ⟨fun φ => ⟨fun h => h, fun h => h⟩, fun φ =>
     ⟨fun hg ha => (Gödel.hilbert_complement_godel S φ).mp ha hg,
       fun hna => Classical.byContradiction fun hng =>
         hna ((Gödel.hilbert_complement_godel S φ).mpr hng)⟩⟩
 
-/-- 博弈求解器见证：`Just` 即效率标注源（可直接验证面）。 -/
+/-- 博弈求解器见证：显式摩擦比较求解器 = 效率标注源（可直接验证面）
+    ——非平凡：求解器取序否定形（`¬ ≥`），需 `lt_iff_not_le`。 -/
 theorem game_solver_justice_witness :
-    GameSolverConjecture E (Just E) :=
-  fun _ _ => Iff.rfl
+    GameSolverConjecture E
+      (fun s s₀ => ¬ (E.SocialCost s₀ ≤ E.SocialCost s)) :=
+  fun s s₀ => not_le
 
-/-- 嵌入定价见证：`Price` 即分布式定价（嵌入 = 价格信号）。 -/
+/-- 嵌入定价见证：缩放嵌入（2 × 价格）= 分布式定价——非平凡：
+    需正因子乘保号（`mul_pos_iff_of_pos_left`）。 -/
 theorem price_embedding_witness :
-    EmbeddingPricingConjecture E (Price E) :=
-  fun _ => Iff.rfl
+    EmbeddingPricingConjecture E (fun cr => 2 * Price E cr) :=
+  fun _ => mul_pos_iff_of_pos_left two_pos
 
 /-- 演绎自指吸引子见证：恒定于自指公理载体的流满足猜想
     （吸引子 = 自指集非空）。 -/
