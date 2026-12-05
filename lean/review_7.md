@@ -77,9 +77,9 @@
 | 剪枝定理 | ShouldPrune + pruning_incorrect | **部分形式化** | 仅覆盖"不完备的'正确'"一种剪枝情形；纲要列出5种剪枝条件，代码仅实现3种（且第二种 Order 的语义需确认） |
 | 自私定理 | 无 | **未形式化** | "约束下的效用最大化" |
 | 理性定理 | 无 | **未形式化** | "完全信息下行为确定" |
-| 博弈定理：动荡源自信息阻塞 | game_theorem | **已形式化** | 一致 |
+| 博弈定理：动荡源自信息阻塞 | game_turbulence_theorem | **已形式化** | 一致 |
 | 第一价值 = 信用 | Credit := JusticeDegree | **简化** | 文档标注为近似 |
-| 正义测量定理 | justice_measurement_theorem + justice_measurement_theorem' | **已形式化** | 一致 |
+| 正义测量定理 | justice_measurement_theorem（字段） + justice_degree_antitone（内容面） | **已形式化** | 一致 |
 | 民主定理 | 无 | **未形式化** | "民主就是权势" |
 | 域外执法定理 | 无 | **未形式化** | 依赖公理0-4 |
 | 黑格尔定理 | HegelTheorem | **已形式化** | 移出 Env 结构，一致 |

@@ -27,6 +27,12 @@ def canonicalEnv : Env where
   le := (· ≤ ·)
   valuationAt _ _ _ := Valuation.assigned ()
   UnassignedCount _ _ := 0
+  Constrained _ _ _ := True
+  JudgmentGaps _ _ := 0
+  unionOf _ _ := ()
+  union_states := by simp
+  union_val_left := by intro _ _ _ _ _; rfl
+  union_val_right := by intro _ _ _ _ _; rfl
   traceOf _ _ := ()
   crossingsOf _ := {()}
   Cost _ := 1
@@ -35,13 +41,19 @@ def canonicalEnv : Env where
   SocialCost _ := 0
   ClaimsJustice _ := False
   Knows _ _ _ := False
+  CriteriaSound _ _ := True
   DescriptionLength _ := 0
   DescribesCompletely _ _ := True
   Principle _ := ()
+  Better _ _ := False
   Differs a b := a ≠ b
-  Evolving _ := True
+  Evolving _ := False
   InformationBlocked _ _ := False
   MinorityGame _ := False
+  Interdependent _ := False
+  ConsequencesPrecedePerception _ := False
+  BaselineBlocked _ _ := False
+  ManufacturedBlocked _ _ := False
   PropertyRightsClear _ := True
   ParetoEfficient _ := True
   IsCollective _ := True
@@ -68,21 +80,46 @@ def canonicalEnv : Env where
   SelfReferring _ := False
 
   axiom_0 := fun _ h => ⟨⟨⟩⟩
-  count_zero_iff_correct := by
+  count_zero_iff_open_decided := by
     intro _ _
     constructor
-    · intro _ σ _ h; cases h
+    · intro _ σ _ _ h; cases h
+    · intro _; rfl
+  count_zero_criteria_closed := by
+    intro _ _
+    constructor
+    · intro _ σ _ _ h; cases h
     · intro _; rfl
   axiom_2_trend := by
-    intro _ _ n
-    exact ⟨0, Nat.zero_le n⟩
+    intro _ h _; exact False.elim h
+  ignorance_variation_space := by
+    intro _ h; exact False.elim h
+  criteria_sound_closes_gaps := by
+    intro _ _ _; rfl
+  axiom_3 := by
+    intro _ h; exact False.elim h.1
   turbulence_from_information_blocking := by
-    intro _ _ _ h _; exact False.elim h
-  axiom_5_coase := by
+    intro _ _ _ h _ _; exact False.elim h
+  timing_baseline_blocking := by
+    intro _ h; exact False.elim h
+  blocking_decomposition := by
+    intro s t
+    exact ⟨fun h => False.elim h, fun h => h.elim False.elim False.elim⟩
+  freedom_blocks_floor := by
+    intro t h
+    obtain ⟨s, _, σ, _, hval⟩ := h
+    cases hval
+  unpriced_variation_space := by
+    intro _ h; exact False.elim h
+  freedom_blocks_zero_tc := by
+    intro t h
+    obtain ⟨s, _, σ, _, hval⟩ := h
+    cases hval
+  axiom_6_coase := by
     intro _ _ _; trivial
   axiom_7 := by
     intro _
-    exact ⟨trivial, fun _ _ => le_refl 0⟩
+    exact ⟨trivial, fun _ _ h => False.elim h⟩
   axiom_boundary_idempotent := by
     intro _; rfl
   material_conscious_exclusive := by
@@ -97,3 +134,23 @@ def canonicalEnv : Env where
     intro _ _ _ _ _ _ _; rfl
   law_of_secular_science := by
     intro _ _ _ _ h; exact False.elim h
+  law_of_scientific_truth := by
+    intro _ _ _ _; trivial
+  law_of_scientific_consistency := by
+    intro _ _ _ _ _ _ h; exact h
+  law_of_scientific_deduction := by
+    intro _ _ h _ _ _; exact False.elim (h ⟨trivial, trivial⟩)
+  trustworthy_deduction_traceable := by
+    intro _ _; trivial
+  philosophical_democracy_law := by
+    intro _ h; exact h.1 trivial
+  philosophical_autocracy_law := by
+    intro _; exact ⟨fun h => False.elim h, fun h => False.elim h⟩
+  philosophical_freedom_law := by
+    intro _ _ h; exact fun _ => h.1 trivial
+  darwinian_boundary_principle := by
+    intro _ _; exact Or.inr rfl
+  democracy_is_power := by
+    intro _ _ _ _ _; trivial
+  hegel_theorem := by
+    intro _ h; exact h

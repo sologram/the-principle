@@ -23,7 +23,7 @@
 - [the-4th-axiom.md](the-4th-axiom.md)：全文件仅有 `# 第四 (自由) 公理`，**正文完全为空**（遗失“自由即无知”及其展开）。
 - [the-0th-axiom.md](the-0th-axiom.md)：正文首句为“表达重于演绎”，而 [outline.md](outline.md) 与 [preface.md](preface.md) 的权威陈述为“存在即差异”。
 - [the-6th-axiom.md](the-6th-axiom.md)：正文是一段关于市场和达尔文演化的随笔，缺失“意义即价格”的明确陈述与来源论述。
-- [democracy-freedom.md](democracy-freedom.md)：正文中出现 `第五公理：意义即价格` 和 `按第四公理接受效率检验`——这是**第二代（七公理版）**的编号，在现行八公理体系下应为“第六公理”和“第五公理”。
+- [democracy-freedom.md](democracy-freedom.md)：正文中出现 `第五公理：意义即价格`（现行编号正确：5=意义）和 `按第四公理接受效率检验`（效率属正义，应为“第六公理”）——编号需按 outline.md 八公理体系校对。
 - [glossaries-full.md](glossaries-full.md)：前言写着“基于事物原理的五大定律”，内部定义（如自由词条“根据第三定律”）全是第一代编号。
 - [the-5th-axiom.md](the-5th-axiom.md)：正文仅“正义即效率。”一句，且末尾缺少换行符；[the-3rd-axiom.md](the-3rd-axiom.md)、[the-7th-axiom.md](the-7th-axiom.md) 同为单句文件。
 
@@ -109,7 +109,7 @@
 | 28 | [q-n-a.md](q-n-a.md) | 内容丰富，但仍用“五个定律”与旧证伪表 | 更新为八公理体系，吸纳 outline 末尾最新问答澄清 |
 | 29 | [science.md](science.md) | 科学四元组与科学定律，公理表停留在 7 公理（无博弈） | 补入“第三公理（博弈公理）”，与八公理对齐 |
 | 30 | [binary-concept-space.md](binary-concept-space.md) | 四元组空间构造法（BCS） | 保持，强化其作为第三部分核心定义 D1–D5 的地位 |
-| 31 | [boundary.md](boundary.md) | 边界理论，深度好，但残留“第四公理：正义 = 效率”旧编号 | 更新为“第五公理：正义即效率” |
+| 31 | [boundary.md](boundary.md) | 边界理论，深度好，但残留“第四公理：正义 = 效率”旧编号 | 更新为“第六公理：正义即效率” |
 | 32 | [related-theories.md](related-theories.md) | 与现有理论关系表，通篇“五个定律”旧对照 | 扩充为八公理与现有理论的完整对照 |
 | 33 | [the-principle-vs-others.md](the-principle-vs-others.md) | 豆包/DeepSeek/千问/GLM 四模型哲学比较矩阵，以 `## Doubao` 开头无 H1 | 补全 H1 标题，提炼综合表，作为核心附录 |
 | 34 | [battleground-overview.md](battleground-overview.md) | 修辞犀利的战场纵览（屁股与脑袋、NSR、流形坍缩），含格式破损的“表格” | 规范表格格式与署名，作为体系的对线宣言篇 |

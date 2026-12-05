@@ -69,12 +69,14 @@ def Dictatorship (s : E.System) (t : E.Time) : Prop :=
 
 /-! ### Truth, goodness, beauty (simplified) -/
 
-/-- 真 = 正确即完备 (axiom 1). -/
-def Truthful (s : E.System) (t : E.Time) : Prop := Correct E s t
+/-- 真 = 正确即完备 (axiom 1): criteria sound. -/
+def Truthful (s : E.System) (t : E.Time) : Prop := E.CriteriaSound s t
 
-/-- 好 = 效率：无内摩擦且帕累托有效 (axiom 5's "A 即 B"). -/
+/-- 好 = 效率（the-6th-axiom.md §三/§四）：制度效率 = 降低互动摩擦的能力，
+    不是零摩擦（可行下界，不是零——零 TC = 零自由）也不是经济增长。逐案
+    二值：存在基准 S₀ 使其社会交易成本更低。 -/
 def Good (s : E.System) : Prop :=
-  E.TransactionCost s s = 0 ∧ E.ParetoEfficient s
+  ∃ s₀ : E.System, E.SocialCost s < E.SocialCost s₀
 
 /-- 善 = 协作：产权明晰且对他者交易成本不高（可合作）. -/
 def Cooperative (s : E.System) : Prop :=
@@ -93,31 +95,49 @@ def Subjective (s₁ s₂ : E.System) (t : E.Time) : Prop := ¬ Agree E s₁ s�
 
 /-! ### Credit and nonexistence -/
 
-/-- 信用 = 承诺/兑现的记录：有承诺且兑现（工程层以二值记录起步）. -/
+/-- 信用 = 承诺/兑现的记录：有承诺且兑现（工程层以二值记录起步）.
+    第一价值 = 信用 (outline). -/
 def Credit (s : E.System) : Prop := E.HasCommitment s ∧ E.HasFulfillment s
+
+/-- AGI/ASI (outline 定义): 一个完备系统，能对任意问题给出正确的解答——
+    元正确性（"所有的正确"）。完备侧（判据正确于每时）即此；能力侧
+    （"对任意问题给出正确的解答/输出可落地方案"）需问答/方案原语，
+    未入 Env/PTT——承重句取完备读法。 -/
+def AGI (s : E.System) : Prop := ∀ t : E.Time, E.CriteriaSound s t
 def Nonexistent (s : E.System) : Prop := ¬ (E.statesOf s).Nonempty
-def Wrong (s : E.System) (t : E.Time) : Prop := ¬ Correct E s t
+/-- 错误 = 判据不正确. Note: the identity 「不存在 = 错误」 lives at the
+    expression level (a wrong existence: an expression that exists but
+    misrefers — principle-anecdotes.md §11); at state level `Nonexistent`
+    and `Wrong` are deliberately not equated. -/
+def Wrong (s : E.System) (t : E.Time) : Prop := ¬ E.CriteriaSound s t
 
 /-! ### Turbulence -/
 
 def Turbulent (s : E.System) (t₁ t₂ : E.Time) : Prop :=
   E.traceOf (E.hasBoundary s) t₁ ≠ E.traceOf (E.hasBoundary s) t₂
 
-theorem game_theorem (s : E.System) (t₁ t₂ : E.Time)
-    (hib : E.InformationBlocked s t₁) (hmg : E.MinorityGame s) :
+theorem game_turbulence_theorem (s : E.System) (t₁ t₂ : E.Time)
+    (hib : E.InformationBlocked s t₁) (hmg : E.MinorityGame s)
+    (tne : t₁ ≠ t₂) :
     Turbulent E s t₁ t₂ :=
-  E.turbulence_from_information_blocking s t₁ t₂ hib hmg
+  E.turbulence_from_information_blocking s t₁ t₂ hib hmg tne
 
 /-! ### Meaning -/
 
-/-- 价格 = 供需均衡的工程层标注：成本（供给侧）+ 竞争（需求侧约束）. -/
+/-- 价格 = 供需均衡的工程层标注：成本（供给侧，比较优势/丰度）+ 竞争
+    （需求侧约束）。正文（the-5th-axiom.md）：价格 =（语境 c 下的）供求
+    均衡——均衡是截面（可操作的近似），非意义的静态本质。 -/
 def Price (cr : E.Crossing) : ℝ := E.Cost cr + E.Competition cr
 
-/-- 意义是二值范畴：跨界产生选择倾向即有意义（定义层）；价格是其工程层数值. -/
-def Meaning (cr : E.Crossing) : Prop := cr ∈ setOf fun c => Price E c > 0
+/-- 意义是范畴，价格是标注（正文§五）：定义层 = 是否产生选择倾向，逐案
+    二值；价格（意义度）是工程层标注。§四「选择」不作独立原语——选择由
+    价格信号（需求）+ 比较优势（供给）承担，故范畴以价格阈值操作化：
+    产生选择倾向 ↔ 价格为正（无价格即无意义、价格为零即无选择）。
+    边缘注记：负价（价格 < 0）教义未审；此处按无正价 = 未定价处理。 -/
+def Meaning (cr : E.Crossing) : Prop := Price E cr > 0
 
 theorem meaningful_of_price_pos (cr : E.Crossing) (h : Price E cr > 0) :
     Meaning E cr := h
 
-theorem price_of_meaning_pos (cr : E.Crossing) (h : Meaning E cr) :
+theorem price_pos_of_meaning (cr : E.Crossing) (h : Meaning E cr) :
     Price E cr > 0 := h
