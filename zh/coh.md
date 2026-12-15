@@ -1,4 +1,4 @@
-# COH — Cosmic Ordinariness Hypothesis
+# Cosmic Ordinariness Hypothesis
 
 ### 主张
 
