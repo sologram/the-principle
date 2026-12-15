@@ -1,3 +1,5 @@
+# COH — Cosmic Ordinariness Hypothesis
+
 ### 主张
 
 - **A1 规律普适**：动力学定律的形式及无量纲结构处处一致，不随层级或宇宙时漂移。
