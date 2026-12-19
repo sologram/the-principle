@@ -1054,4 +1054,4 @@ AI 可以根据当前理解提出假设，选择追踪目标和范围，获取�
 ---
 
 https://github.com/anthropics/rattle \
-rattle-nodra-integration.md
+[rattle-nodra-integration.md](rattle-nodra-integration.md)
